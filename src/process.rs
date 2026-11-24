@@ -1,9 +1,11 @@
-use std::collections::HashMap;
+use std::fmt::{Debug, Display};
 
-use crate::values::Value;
+use crate::{bank::Bank, error::Error};
 
-pub trait Process<A:Into<u64>> {
-    fn sensitivities() -> Option<Vec<String>>;
-    fn run(&mut self,time:usize, vars: &mut HashMap<String,Value<A>>);
+pub trait Process:Debug+Display {
+    //Here we use option to be a bit clearer but it may be better to just return an empty vec
+    fn sensitivities(&self) -> Option<Vec<String>>;
+    fn used_variable(&self) -> Option<Vec<String>>;
+    fn run(&mut self,time:usize, bank: &mut Bank) -> Result<Option<usize>,Error>;
     
 }
