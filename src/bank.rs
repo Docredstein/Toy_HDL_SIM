@@ -47,22 +47,23 @@ impl Bank {
     }
     pub fn apply_delayed(&mut self, time: usize) -> Result<Vec<String>, Error> {
         let mut out = Vec::new();
-        for (name, trigger_time, value) in self.pending_assign.iter() {
-            if *trigger_time > time {
-                return Ok(out);
-            }
-            let index = *self.names.get(name).ok_or(Error::VariableNotDefined)?;
-            self.values.get_mut(index).unwrap().bypass_assign(*value);
+        while let Some((name, trigger_time, value)) =
+            self.pending_assign.pop_front_if(|val| val.1 <= time)
+        {
+            let index = self.names.get(&name).ok_or(Error::VariableNotDefined)?;
+            self.values.get_mut(*index).unwrap().bypass_assign(value);
             out.push(name.to_owned());
         }
-        return Ok(out);
+        Ok(out)
     }
     pub fn apply_pending(&mut self) -> Result<Vec<String>, Error> {
         for name in self.changed_var.iter() {
             let index = *self.names.get(name).ok_or(Error::VariableNotDefined)?;
             self.values.get_mut(index).unwrap().apply_pending();
         }
-        Ok(self.changed_var.drain().collect())
+        let out = self.changed_var.drain().collect();
+
+        Ok(out)
     }
     pub fn add_variable(&mut self, name: &str) -> Result<(), Error> {
         if self.names.contains_key(name) {
@@ -81,6 +82,15 @@ impl Bank {
 
 impl Display for Bank {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        todo!()
+        writeln!(f, "-------------- Variable --------------")?;
+        for (var_name, var_id) in self.names.iter() {
+            let val = self.values.get(*var_id).unwrap();
+            writeln!(f, "{var_name} : {}", val)?
+        }
+        writeln!(f, "-------------- Propagating Writes --------------")?;
+        for (name, time, value) in self.pending_assign.iter() {
+            writeln!(f, "{name} : {} scheduled for {time} ns", *value)?
+        }
+        Ok(())
     }
 }

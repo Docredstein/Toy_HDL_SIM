@@ -62,6 +62,7 @@ Q <= D;
 struct P2 {}
 impl Process for P2 {
     fn run(&mut self, _time: usize, bank: &mut Bank) -> Result<Option<usize>, Error> {
+        
         if bank.get("H")? == 1 {
             bank.assign("Q", bank.get("D")?)?;
         }
@@ -109,6 +110,6 @@ fn main() -> Result<(), Error> {
     simulator.add_process(Box::new(P1 { current_line: 0 }))?;
     simulator.add_process(Box::new(P2 {}))?;
     simulator.add_process(Box::new(P3 {}))?;
-    simulator.run(5)?;
+    simulator.run(10)?;
     Ok(())
 }

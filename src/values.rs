@@ -1,5 +1,7 @@
+use std::fmt::Display;
+
 use crate::error::Error;
-#[derive(Debug)]
+#[derive(Debug, Default)]
 pub struct Value {
     current_val: u64,
     next_val: Option<u64>,
@@ -33,11 +35,9 @@ impl Value {
         }
     }
 }
-impl Default for Value {
-    fn default() -> Self {
-        Self {
-            current_val: 0,
-            next_val: None,
-        }
+
+impl Display for Value {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f,"current : {}, next : {:?}", self.current_val,self.next_val)
     }
 }
