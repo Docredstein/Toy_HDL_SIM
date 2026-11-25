@@ -43,11 +43,11 @@ impl Bank {
         Ok(())
     }
     pub fn get_next_delayed_time(&self) -> Option<usize> {
-        self.pending_assign.front().and_then(|a| Some(a.1))
+        self.pending_assign.front().map(|a| a.1)
     }
     pub fn apply_delayed(&mut self, time: usize) -> Result<Vec<String>, Error> {
         let mut out = Vec::new();
-        while let Some((name, trigger_time, value)) =
+        while let Some((name, _trigger_time, value)) =
             self.pending_assign.pop_front_if(|val| val.1 <= time)
         {
             let index = self.names.get(&name).ok_or(Error::VariableNotDefined)?;
