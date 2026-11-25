@@ -170,7 +170,7 @@ impl Simulator {
             _ => return Err(InvalidPhase),
         };
         while self.delta_cycle <= max_iter {
-            println!("---------------------------------");
+            println!("###########################################");
             println!("Iteration : {}", self.delta_cycle);
             println!("Time : {} ns", self.time);
             println!("Start : \n{}", self.bank);

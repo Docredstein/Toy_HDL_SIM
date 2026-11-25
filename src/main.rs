@@ -105,11 +105,14 @@ impl Display for P3 {
     }
 }
 
+
 fn main() -> Result<(), Error> {
+   
+
     let mut simulator = Simulator::default();
     simulator.add_process(Box::new(P1 { current_line: 0 }))?;
     simulator.add_process(Box::new(P2 {}))?;
     simulator.add_process(Box::new(P3 {}))?;
-    simulator.run(10)?;
+    simulator.run(100)?;
     Ok(())
 }

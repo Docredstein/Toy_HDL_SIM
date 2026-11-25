@@ -91,6 +91,9 @@ impl Display for Bank {
         for (name, time, value) in self.pending_assign.iter() {
             writeln!(f, "{name} : {} scheduled for {time} ns", *value)?
         }
+        if self.pending_assign.is_empty() {
+            writeln!(f,"None")?;
+        }
         Ok(())
     }
 }
